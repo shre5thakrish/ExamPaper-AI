@@ -1,0 +1,464 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-devanagari: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* Editable A4 exam paper styling matching Word print layout */
+.exam-paper-sheet {
+  --paper-line-height: 1.48;
+  --paper-sec-mt: 14px;
+  --paper-sec-mb: 6px;
+  --paper-q-pad: 3px;
+
+  width: 210mm;
+  min-height: 297mm;
+  padding: 18mm 18mm 20mm 18mm;
+  background: #ffffff;
+  color: #0f172a;
+  line-height: var(--paper-line-height);
+  font-size: 11pt;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 8px 28px rgba(15, 23, 42, 0.06);
+  border: 1px solid #cbd5e1;
+  box-sizing: border-box;
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.exam-paper-sheet.spacing-compact {
+  --paper-line-height: 1.24;
+  --paper-sec-mt: 8px;
+  --paper-sec-mb: 3px;
+  --paper-q-pad: 1.5px;
+  font-size: 10pt;
+}
+
+.exam-paper-sheet.spacing-normal {
+  --paper-line-height: 1.48;
+  --paper-sec-mt: 14px;
+  --paper-sec-mb: 6px;
+  --paper-q-pad: 3px;
+  font-size: 11pt;
+}
+
+.exam-paper-sheet.spacing-spacious {
+  --paper-line-height: 1.76;
+  --paper-sec-mt: 20px;
+  --paper-sec-mb: 10px;
+  --paper-q-pad: 6px;
+  font-size: 11.2pt;
+}
+
+/* 2-Column Exam Paper mode */
+.exam-paper-sheet.layout-two-column {
+  column-count: 2;
+  column-gap: 10mm;
+  column-rule: 1px solid #cbd5e1;
+  padding: 12mm 13mm 14mm 13mm;
+  font-size: 9pt;
+}
+
+.exam-paper-sheet.layout-two-column .exam-header-block {
+  column-span: all;
+}
+
+.exam-paper-sheet.layout-two-column table.exam-meta-table {
+  column-span: all;
+}
+
+.exam-paper-sheet.layout-two-column hr.exam-divider {
+  column-span: all;
+}
+
+.exam-paper-sheet.layout-two-column .exam-instructions {
+  column-span: all;
+}
+
+.exam-paper-sheet.layout-two-column .exam-section-header {
+  break-after: avoid;
+}
+
+.exam-paper-sheet.layout-two-column table.exam-q-table tr {
+  break-inside: avoid;
+}
+
+/* 2-Up Half-Page Landscape sheet wrapper */
+.two-up-sheet-wrapper {
+  width: 297mm;
+  min-height: 210mm;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 8px 28px rgba(15, 23, 42, 0.06);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-sizing: border-box;
+}
+
+.two-up-half {
+  padding: 9mm 10mm;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.two-up-half-left {
+  border-right: 1.5px dashed #94a3b8;
+}
+
+.two-up-half .exam-paper-sheet {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  font-size: 8.6pt;
+}
+
+.two-up-half .exam-paper-sheet.spacing-compact {
+  font-size: 8pt;
+}
+
+.two-up-half .exam-paper-sheet.spacing-spacious {
+  font-size: 9.1pt;
+}
+
+.two-up-half .exam-paper-sheet table.exam-q-table td.q-num {
+  width: 24px;
+}
+
+.two-up-half .exam-paper-sheet table.exam-q-table td.q-marks {
+  width: 54px;
+}
+
+@media (max-width: 900px) {
+  .exam-paper-sheet {
+    width: 100%;
+    min-height: 600px;
+    padding: 20px 18px 28px 18px;
+  }
+
+  .two-up-sheet-wrapper {
+    width: 100%;
+    min-height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .two-up-half-left {
+    border-right: none;
+    border-bottom: 1.5px dashed #94a3b8;
+  }
+}
+
+.exam-paper-sheet:focus {
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2), 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+
+.two-up-half .exam-paper-sheet:focus {
+  box-shadow: none;
+}
+
+.exam-paper-sheet .exam-header-block {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.exam-paper-sheet .exam-school-name {
+  font-size: 1.45em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 2px 0;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.exam-paper-sheet .exam-address {
+  font-size: 0.92em;
+  margin: 0 0 3px 0;
+  color: #1e293b;
+}
+
+.exam-paper-sheet .exam-title {
+  font-size: 1.15em;
+  font-weight: 700;
+  margin: 2px 0 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.exam-paper-sheet table.exam-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 8px 0;
+  font-size: 0.95em;
+}
+
+.exam-paper-sheet table.exam-meta-table td {
+  border: none;
+  padding: 2px 4px;
+  vertical-align: top;
+}
+
+.exam-paper-sheet hr.exam-divider {
+  border: none;
+  border-top: 2px solid #0f172a;
+  margin: 6px 0 8px 0;
+}
+
+.exam-paper-sheet hr.exam-divider-thin {
+  border: none;
+  border-top: 1px solid #334155;
+  margin: 5px 0 8px 0;
+}
+
+.exam-paper-sheet .exam-instructions {
+  font-size: 0.92em;
+  font-style: italic;
+  margin: 0 0 10px 0;
+  padding: 5px 9px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.exam-paper-sheet .exam-section-header {
+  display: table;
+  width: 100%;
+  margin: var(--paper-sec-mt) 0 var(--paper-sec-mb) 0;
+  font-weight: 700;
+  font-size: 1.04em;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 2px;
+}
+
+.exam-paper-sheet .exam-section-header .sec-left {
+  display: table-cell;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.exam-paper-sheet .exam-section-header .sec-right {
+  display: table-cell;
+  text-align: right;
+  vertical-align: bottom;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-paper-sheet table.exam-q-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2px 0 4px 0;
+}
+
+.exam-paper-sheet table.exam-q-table td {
+  border: none;
+  padding: var(--paper-q-pad) 4px;
+  vertical-align: top;
+}
+
+.exam-paper-sheet table.exam-q-table td.q-num {
+  width: 34px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding-left: 0;
+}
+
+.exam-paper-sheet table.exam-q-table td.q-marks {
+  width: 72px;
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0;
+}
+
+.exam-paper-sheet table.exam-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 5px 0 7px 0;
+  font-size: 0.94em;
+}
+
+.exam-paper-sheet table.exam-data-table th,
+.exam-paper-sheet table.exam-data-table td {
+  border: 1px solid #334155;
+  padding: 4px 7px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.exam-paper-sheet table.exam-data-table th {
+  background-color: #f1f5f9;
+  font-weight: 700;
+}
+
+.exam-paper-sheet .mcq-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  margin-top: 3px;
+  font-size: 0.95em;
+}
+
+.exam-paper-sheet .sub-questions {
+  list-style: none;
+  padding-left: 14px;
+  margin: 3px 0 2px 0;
+}
+
+.exam-paper-sheet .sub-questions li {
+  margin: 2px 0;
+}
+
+.exam-paper-sheet ul {
+  list-style-type: disc;
+  padding-left: 22px;
+  margin: 3px 0;
+}
+
+.exam-paper-sheet ol {
+  list-style-type: decimal;
+  padding-left: 22px;
+  margin: 3px 0;
+}
+
+.exam-paper-sheet p {
+  margin: 2px 0;
+}
+
+/* Handwriting uncertainty highlight flag */
+.exam-paper-sheet .unclear-flag {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-bottom: 1.5px dashed #d97706;
+  padding: 0 3px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+.exam-paper-sheet td:focus-within,
+.exam-paper-sheet th:focus-within {
+  background-color: rgba(79, 70, 229, 0.04);
+}
+
+.exam-paper-sheet .exam-end-mark {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 0.92em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #334155;
+}
+
+/* Print / Save as PDF styling */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .exam-paper-sheet {
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .exam-paper-sheet.layout-two-column {
+    padding: 0 !important;
+    column-gap: 9mm !important;
+  }
+
+  .two-up-sheet-wrapper {
+    width: 100% !important;
+    min-height: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .two-up-half {
+    padding: 2mm 6mm !important;
+  }
+
+  .two-up-half-left {
+    border-right: 1.5px dashed #64748b !important;
+    border-bottom: none !important;
+  }
+
+  .exam-paper-sheet .unclear-flag {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+  }
+
+  .exam-paper-sheet .exam-instructions {
+    background-color: #f8fafc !important;
+  }
+
+  .exam-paper-sheet table.exam-data-table th {
+    background-color: #f1f5f9 !important;
+  }
+
+  .exam-paper-sheet .exam-section-header,
+  .exam-paper-sheet tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

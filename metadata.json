@@ -1,0 +1,6 @@
+{
+  "name": "ExamPaper AI",
+  "description": "Convert handwritten or printed question papers into properly formatted, editable MS Word (.docx) exam papers with Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
