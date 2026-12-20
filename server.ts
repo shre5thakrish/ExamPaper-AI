@@ -428,7 +428,7 @@ async function startServer() {
       } else {
         inputBlocks.push({
           type: 'text',
-          text: 'Extract header details (school name, exam name, subject, class, time, full marks, pass marks) from the source paper if visible. Leave fields as empty string "" if absent.',
+          text: 'Extract header details (school name, address, exam name, subject, class, time, full marks, pass marks) strictly from the source paper if visible. Leave any missing field as an empty string "" — do NOT invent or guess values.',
         });
       }
 
@@ -438,10 +438,12 @@ async function startServer() {
       });
 
       const ai = getAiClient();
+      const startedAt = Date.now();
       const interaction = await callGeminiWithRetry(ai, {
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         system_instruction: systemInstruction,
         input: inputBlocks,
+        generation_config: { thinking_level: 'minimal' },
         store: false,
         stream: false,
         response_format: {
@@ -450,6 +452,7 @@ async function startServer() {
           schema: EXAM_PAPER_SCHEMA,
         },
       });
+      console.log(`extract-paper completed in ${Date.now() - startedAt}ms`);
 
       const rawJson =
         'output_text' in interaction && typeof interaction.output_text === 'string'
@@ -565,8 +568,9 @@ async function startServer() {
       ].join('\n');
 
       const ai = getAiClient();
+      const startedAt = Date.now();
       const interaction = await callGeminiWithRetry(ai, {
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         system_instruction: systemInstruction,
         input: [
           {
@@ -574,6 +578,7 @@ async function startServer() {
             text: `EXAM METADATA:\nExam: ${examName || 'Exam'}\nSubject: ${subject || 'General'}\nClass/Grade: ${classGrade || ''}\nFull Marks: ${fullMarks || ''}\n\nFINALIZED QUESTION PAPER:\n"""\n${paperText}\n"""\n\nGenerate the complete Answer Key & Marking Scheme JSON matching the schema.`,
           },
         ],
+        generation_config: { thinking_level: 'minimal' },
         store: false,
         stream: false,
         response_format: {
@@ -582,6 +587,7 @@ async function startServer() {
           schema: ANSWER_KEY_SCHEMA,
         },
       });
+      console.log(`generate-answer-key completed in ${Date.now() - startedAt}ms`);
 
       const rawJson =
         'output_text' in interaction && typeof interaction.output_text === 'string'

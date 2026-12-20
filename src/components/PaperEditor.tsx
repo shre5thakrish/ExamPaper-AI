@@ -669,8 +669,8 @@ export function PaperEditor({
             className="h-7 px-2 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded hover:border-slate-300 cursor-pointer"
             title="Choose Unicode or legacy Preeti font encoding when downloading .docx"
           >
+            <option value="preeti">Preeti Font (Default)</option>
             <option value="unicode">Unicode (Noto Sans Devanagari)</option>
-            <option value="preeti">Preeti Font (Legacy MS Word)</option>
           </select>
         </div>
 
@@ -710,7 +710,7 @@ export function PaperEditor({
         </button>
       </div>
 
-      {/* Subtle Contextual Notice Bars (Preeti note, Table notice, or Uncertainty flag review) */}
+      {/* Subtle Contextual Notice Bars (Preeti download, Table notice, or Uncertainty flag review) */}
       {(nepaliMode === 'preeti' || flagCount > 0 || tableNotice) && (
         <div className="no-print bg-amber-50/80 border-b border-amber-200 px-4 py-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] shrink-0">
           <div className="flex items-center gap-2 text-amber-900 min-w-0">
@@ -729,30 +729,41 @@ export function PaperEditor({
               </>
             ) : (
               <span>
-                Preeti export converts Devanagari text to legacy encoding — renders best in MS Word with the <strong>Preeti</strong> font installed.
+                <strong>Preeti</strong> is set as your default Nepali <code>.docx</code> export — install the font once in Windows/Mac for proper display in MS Word.
               </span>
             )}
           </div>
 
-          {flagCount > 0 && !tableNotice && (
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleJumpNextFlag}
-                className="font-medium text-amber-900 hover:text-amber-700 underline underline-offset-2 cursor-pointer whitespace-nowrap"
+          <div className="flex items-center gap-3 shrink-0">
+            {nepaliMode === 'preeti' && !tableNotice && (
+              <a
+                href="/fonts/Preeti.ttf"
+                download="Preeti.ttf"
+                className="inline-flex items-center gap-1 px-2 py-0.5 font-semibold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded transition-colors whitespace-nowrap"
               >
-                Next Flag
-              </button>
-              <button
-                type="button"
-                onClick={handleClearAllFlags}
-                className="inline-flex items-center gap-1 px-2 py-0.5 font-medium text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded cursor-pointer whitespace-nowrap"
-              >
-                <CheckCheck className="w-3 h-3" aria-hidden="true" />
-                Accept All
-              </button>
-            </div>
-          )}
+                Download Preeti.ttf
+              </a>
+            )}
+            {flagCount > 0 && !tableNotice && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleJumpNextFlag}
+                  className="font-medium text-amber-900 hover:text-amber-700 underline underline-offset-2 cursor-pointer whitespace-nowrap"
+                >
+                  Next Flag
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearAllFlags}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 font-medium text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded cursor-pointer whitespace-nowrap"
+                >
+                  <CheckCheck className="w-3 h-3" aria-hidden="true" />
+                  Accept All
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
 

@@ -33,7 +33,8 @@ const EMPTY_HEADER: HeaderDetails = {
   passMarks: '',
 };
 
-const DRAFT_STORAGE_KEY = 'exampaper_ai_draft_v1';
+const DRAFT_STORAGE_KEY = 'exampaper_ai_draft_v2';
+const LEGACY_DRAFT_STORAGE_KEY = 'exampaper_ai_draft_v1';
 
 interface SavedDraft {
   html: string;
@@ -47,7 +48,9 @@ interface SavedDraft {
 
 function loadDraft(): SavedDraft | null {
   try {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    const rawV2 = localStorage.getItem(DRAFT_STORAGE_KEY);
+    const rawV1 = !rawV2 ? localStorage.getItem(LEGACY_DRAFT_STORAGE_KEY) : null;
+    const raw = rawV2 || rawV1;
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedDraft>;
     if (typeof parsed.html !== 'string') return null;
@@ -75,7 +78,11 @@ function loadDraft(): SavedDraft | null {
         parsed.spacing === 'compact' || parsed.spacing === 'spacious'
           ? parsed.spacing
           : 'normal',
-      nepaliMode: parsed.nepaliMode === 'preeti' ? 'preeti' : 'unicode',
+      nepaliMode: rawV2
+        ? parsed.nepaliMode === 'unicode'
+          ? 'unicode'
+          : 'preeti'
+        : 'preeti',
     };
   } catch {
     return null;
@@ -119,7 +126,7 @@ export default function App() {
     initialDraft?.spacing ?? 'normal'
   );
   const [nepaliMode, setNepaliMode] = useState<NepaliExportMode>(
-    initialDraft?.nepaliMode ?? 'unicode'
+    initialDraft?.nepaliMode ?? 'preeti'
   );
 
   const [isExtracting, setIsExtracting] = useState(false);
@@ -188,6 +195,7 @@ export default function App() {
     setMobileTab('upload');
     try {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_DRAFT_STORAGE_KEY);
     } catch {
       // Ignore
     }

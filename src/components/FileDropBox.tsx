@@ -42,6 +42,80 @@ function readFileAsBase64(file: File): Promise<string> {
   });
 }
 
+const MAX_IMAGE_DIM = 1600;
+const COMPRESS_THRESHOLD_BYTES = 450 * 1024;
+
+function compressImageIfNeeded(
+  file: File,
+  mimeType: string
+): Promise<{ base64Data: string; mimeType: string; size: number }> {
+  return new Promise((resolve, reject) => {
+    // Only compress images larger than threshold or high-res photos
+    if (!mimeType.startsWith('image/')) {
+      readFileAsBase64(file)
+        .then((base64Data) => resolve({ base64Data, mimeType, size: file.size }))
+        .catch(reject);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const { naturalWidth: w, naturalHeight: h } = img;
+      const needsResize = w > MAX_IMAGE_DIM || h > MAX_IMAGE_DIM;
+      const needsCompress = file.size > COMPRESS_THRESHOLD_BYTES;
+
+      if (!needsResize && !needsCompress) {
+        readFileAsBase64(file)
+          .then((base64Data) => resolve({ base64Data, mimeType, size: file.size }))
+          .catch(reject);
+        return;
+      }
+
+      const scale = needsResize ? Math.min(MAX_IMAGE_DIM / w, MAX_IMAGE_DIM / h) : 1;
+      const targetW = Math.max(1, Math.round(w * scale));
+      const targetH = Math.max(1, Math.round(h * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        readFileAsBase64(file)
+          .then((base64Data) => resolve({ base64Data, mimeType, size: file.size }))
+          .catch(reject);
+        return;
+      }
+
+      // White background ensures transparent PNGs remain crisp dark-on-white for OCR
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      const commaIdx = dataUrl.indexOf(',');
+      const base64Data = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+      const approxBytes = Math.round((base64Data.length * 3) / 4);
+
+      if (approxBytes < file.size || needsResize) {
+        resolve({ base64Data, mimeType: 'image/jpeg', size: approxBytes });
+      } else {
+        readFileAsBase64(file)
+          .then((raw) => resolve({ base64Data: raw, mimeType, size: file.size }))
+          .catch(reject);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      readFileAsBase64(file)
+        .then((base64Data) => resolve({ base64Data, mimeType, size: file.size }))
+        .catch(reject);
+    };
+    img.src = objectUrl;
+  });
+}
+
 function inferMimeType(file: File): string {
   if (file.type) return file.type.toLowerCase();
   const ext = file.name.toLowerCase().split('.').pop() || '';
@@ -93,16 +167,16 @@ export function FileDropBox({
         continue;
       }
       try {
-        const base64Data = await readFileAsBase64(file);
-        const previewUrl = mimeType.startsWith('image/')
+        const processed = await compressImageIfNeeded(file, mimeType);
+        const previewUrl = processed.mimeType.startsWith('image/')
           ? URL.createObjectURL(file)
           : undefined;
         nextFiles.push({
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           name: file.name,
-          mimeType,
-          base64Data,
-          size: file.size,
+          mimeType: processed.mimeType,
+          base64Data: processed.base64Data,
+          size: processed.size,
           previewUrl,
         });
       } catch {

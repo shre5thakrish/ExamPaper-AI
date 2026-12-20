@@ -214,11 +214,22 @@ export function AnswerKeyModal({
 
         {/* Modal Footer */}
         <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <p className="text-[11px] text-slate-500">
-            {nepaliMode === 'preeti'
-              ? 'Exports Nepali answers using Preeti font mapping for legacy MS Word.'
-              : 'Exports using Unicode font formatting.'}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+            <span>
+              {nepaliMode === 'preeti'
+                ? 'Exports Nepali answers using Preeti font mapping for MS Word.'
+                : 'Exports using Unicode font formatting.'}
+            </span>
+            {nepaliMode === 'preeti' && (
+              <a
+                href="/fonts/Preeti.ttf"
+                download="Preeti.ttf"
+                className="text-indigo-700 hover:text-indigo-800 font-medium underline underline-offset-2 whitespace-nowrap"
+              >
+                Download Preeti.ttf
+              </a>
+            )}
+          </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
